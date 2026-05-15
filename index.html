@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>おままごとでんわ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#ff6b9d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="でんわ">
+<link rel="apple-touch-icon" href="icons/icon-192.svg">
+</head>
+<body>
+
+<!-- ===== ホーム ===== -->
+<div id="screen-home" class="screen active">
+  <div class="home-topbar">
+    <div class="clock" id="clock"></div>
+    <div class="app-title">📱 おままごとでんわ</div>
+    <button class="icon-btn" onclick="showScreen('settings')">⚙️</button>
+  </div>
+  <div class="contacts-grid" id="contacts-grid"></div>
+  <div class="home-footer">
+    <button class="add-btn" onclick="showScreen('add-contact')">＋ れんらくさきをついか</button>
+  </div>
+</div>
+
+<!-- ===== 発信中 ===== -->
+<div id="screen-calling" class="screen">
+  <div class="call-bg" id="call-bg-out"></div>
+  <div class="call-content">
+    <div class="call-avatar" id="call-avatar-out"></div>
+    <div class="call-name" id="call-name-out"></div>
+    <div class="call-status" id="call-status-out">よびだしちゅう...</div>
+    <div class="call-timer hidden" id="call-timer">0:00</div>
+    <div class="pulse-rings" id="pulse-rings-out">
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring"></div>
+    </div>
+    <div class="call-actions">
+      <button class="hangup-btn" onclick="hangUp()">
+        <span>📵</span>
+        <small>きる</small>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 着信 ===== -->
+<div id="screen-incoming" class="screen">
+  <div class="call-bg incoming-bg" id="call-bg-in"></div>
+  <div class="call-content">
+    <div class="incoming-label">📲 ちゃくしんちゅう</div>
+    <div class="call-avatar shake" id="call-avatar-in"></div>
+    <div class="call-name" id="call-name-in"></div>
+    <div class="pulse-rings">
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring"></div>
+    </div>
+    <div class="incoming-actions">
+      <button class="answer-btn" onclick="answerCall()">
+        <span>📞</span>
+        <small>でる</small>
+      </button>
+      <button class="hangup-btn" onclick="declineCall()">
+        <span>📵</span>
+        <small>でない</small>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== せってい ===== -->
+<div id="screen-settings" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">‹ もどる</button>
+    <h2>⚙️ せってい</h2>
+  </div>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="section-title">🎤 こえのろくおん</div>
+      <div class="section-note">よびだしたときにながれるこえをとうろくできるよ</div>
+      <div id="voice-list"></div>
+    </div>
+    <div class="settings-section">
+      <div class="section-title">👥 れんらくさき</div>
+      <div id="contact-list-settings"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== れんらくさきついか ===== -->
+<div id="screen-add-contact" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">‹ もどる</button>
+    <h2>👤 れんらくさきをついか</h2>
+  </div>
+  <div class="form-body">
+    <div class="photo-picker" id="photo-picker" onclick="document.getElementById('photo-file').click()">
+      <div class="photo-preview" id="photo-preview">📷</div>
+      <div class="photo-label">しゃしんをえらぶ（タップ）</div>
+    </div>
+    <input type="file" id="photo-file" accept="image/*" class="hidden" onchange="handlePhotoSelect(event)">
+    <div class="form-field">
+      <label class="form-label">なまえ</label>
+      <input class="form-input" type="text" id="new-name" placeholder="まま・ぱぱ・おともだち など" maxlength="10">
+    </div>
+    <button class="save-btn" onclick="saveNewContact()">💾 ほぞんする</button>
+  </div>
+</div>
+
+<!-- ===== 録音モーダル ===== -->
+<div id="voice-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title">🎤 <span id="voice-modal-name"></span>のこえをとうろく</div>
+    <div class="record-area">
+      <div class="record-icon" id="record-icon">🎙️</div>
+      <div class="record-status" id="record-status">ボタンをおしてろくおんかいし</div>
+    </div>
+    <div class="modal-btns">
+      <button class="rec-btn" id="rec-btn" onclick="toggleRecording()">🔴 ろくおんかいし</button>
+      <button class="play-rec-btn hidden" id="play-rec-btn" onclick="playRecorded()">▶️ きいてみる</button>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeVoiceModal()">キャンセル</button>
+      <button class="save-voice-btn hidden" id="save-voice-btn" onclick="saveVoice()">💾 ほぞん</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== トースト ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="contacts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
